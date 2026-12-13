@@ -57,7 +57,37 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Ensure database tables exist on startup.
-Base.metadata.create_all(bind=engine)
+# No Railway o Postgres pode demorar alguns segundos pra aceitar conexao
+# depois que o app sobe: tenta de novo (com dispose do pool) em vez de cair.
+import time as _time
+
+_db_attempts = 10
+for _attempt in range(1, _db_attempts + 1):
+    try:
+        Base.metadata.create_all(bind=engine)
+        break
+    except Exception as exc:
+        try:
+            engine.dispose()
+        except Exception:
+            pass
+        if _attempt == _db_attempts:
+            logger.error(
+                "Falha ao conectar no banco de dados (%s): %s. "
+                "Confira no Railway (no servico do APP, nao no do Postgres): "
+                "DATABASE_URL como Reference Variable do Postgres "
+                "(ex.: ${{Postgres.DATABASE_URL}}) e app+Postgres na MESMA environment.",
+                type(exc).__name__,
+                exc,
+            )
+            raise
+        logger.warning(
+            "Banco indisponivel (tentativa %s/%s): %s. Nova tentativa em 3s...",
+            _attempt,
+            _db_attempts,
+            exc,
+        )
+        _time.sleep(3)
 
 
 def _run_migration_step(label: str, sql: str, engine_ref):
