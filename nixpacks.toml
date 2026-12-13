@@ -1,0 +1,10 @@
+# Railway/Nixpacks: forca SOMENTE Python.
+# Sem isso, o Railway detectava o package.json da raiz (Playwright)
+# e tentava instalar Node + Chromium, estourando o build.
+providers = ["python"]
+
+[phases.setup]
+nixPkgs = ["python312"]
+
+[start]
+cmd = "python -m uvicorn backend.server:app --host 0.0.0.0 --port $PORT"

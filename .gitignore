@@ -144,3 +144,12 @@ backend/tts_cache/
 
 # Arquivos residuais locais (testes de voz, trilhas descartadas de vídeo)
 _residuos/
+
+# Marketing/video (removido do projeto - nao versionar nem enviar ao Railway)
+video/
+_rec/
+*.mp4
+*.mov
+*.db.bak.*
+grilo.db.bak.*
+
